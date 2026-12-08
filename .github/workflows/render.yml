@@ -1,0 +1,88 @@
+# Cheyenne Pilot - Claim -> Proof -> Return render workflow
+#
+# LANDING NOTE (DESIGN.md S5.5): the GitHub App cannot write
+# .github/workflows/ (403). This file is landed by Charles via the
+# github.com web editor into the render repo at
+# .github/workflows/render.yml. Everything else in the pipeline
+# (code, job manifests, evidence bundles) is connector-pushable.
+#
+# Renders are chunked per speech-turn / per clip (S5.1: 6-hour job cap,
+# ~14 GB runner disk). One dispatch = one job manifest. A separate
+# stitch step assembles per-turn renders into a per-meeting cut.
+#
+# Attribution: CM.
+
+name: render-clip
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_manifest:
+        description: "Path to the job manifest JSON in this repo (e.g. jobs/2026-12-14-council-turn-01.json)"
+        required: true
+        type: string
+      release_tag:
+        description: "Optional per-meeting release tag to attach the render to (e.g. meeting-2026-12-14)"
+        required: false
+        type: string
+  schedule:
+    # Post-meeting processing window (Tue/Wed after meeting Mondays).
+    # Scheduled runs only rebuild the render-status index; they never
+    # render or publish on their own.
+    - cron: "17 15 * * 2,3"
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install render toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg poppler-utils
+          python3 -m pip install --quiet pdfplumber pillow
+
+      - name: Fetch job inputs (cloud sources only, DESIGN S5.2)
+        run: |
+          python3 scripts/fetch_inputs.py --job "${{ inputs.job_manifest }}"
+
+      - name: Render clip (Claim -> Proof -> Return)
+        run: |
+          mkdir -p out
+          python3 scripts/render_clip.py --job "${{ inputs.job_manifest }}" --outdir out
+
+      - name: Upload render + provenance manifest as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: render-${{ github.run_id }}
+          path: out/
+
+      - name: Attach to per-meeting release (if tagged)
+        if: inputs.release_tag != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag }}
+          files: out/*
+
+  status-index:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild render-status index
+        run: |
+          python3 scripts/status_index.py --out render-status.json
+      - name: Commit status index
+        run: |
+          git config user.name "CM"
+          git config user.email "cm@realwindycity.local"
+          git add render-status.json || true
+          git commit -m "Render status index" || echo "no changes"
+          git push || echo "nothing to push"
