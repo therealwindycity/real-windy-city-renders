@@ -145,16 +145,17 @@ def still_clip(png, seconds, out, bar_png=None):
     return out
 
 
-def seg_claim_video(seg, work, mutes):
+def seg_claim_video(seg, work, mutes, idx=0):
     src = seg["source_url"]
     start, end = float(seg["start_sec"]), float(seg["end_sec"])
-    raw = os.path.join(work, "claim_raw.mp4")
+    raw = os.path.join(work, f"claim{idx}_raw.mp4")
     cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-ss", str(start),
            "-i", src, "-t", str(end - start), "-c:v", "libx264",
            "-preset", "veryfast", "-c:a", "aac", raw, "-y"]
     run(cmd, timeout=1200)
-    bar = provenance_bar(seg["provenance"], os.path.join(work, "claim_bar.png"))
-    out = os.path.join(work, "claim.mp4")
+    bar = provenance_bar(seg["provenance"],
+                         os.path.join(work, f"claim{idx}_bar.png"))
+    out = os.path.join(work, f"claim{idx}.mp4")
     vf = (f"scale={W}:{H}:force_original_aspect_ratio=decrease,"
           f"pad={W}:{H}:(ow-iw)/2:(oh-ih)/2,setsar=1")
     af = "anull"
@@ -189,10 +190,10 @@ def word_boxes(pdf, page):
     return (pw, ph), words
 
 
-def seg_proof_doc(seg, work):
+def seg_proof_doc(seg, work, idx=0):
     pdf, page = seg["pdf"], int(seg["pdf_page"])
     dpi = int(seg.get("dpi", 300))
-    prefix = os.path.join(work, "page")
+    prefix = os.path.join(work, f"page{idx}")
     run(["pdftoppm", "-png", "-r", str(dpi), "-f", str(page), "-l", str(page),
          "-singlefile", pdf, prefix])
     page_png = prefix + ".png"
@@ -207,11 +208,19 @@ def seg_proof_doc(seg, work):
     bx1 = max(w[2] for w in span) + 14
     by1 = max(w[3] for w in span) + 8
     box_px = [int(bx0 * sx), int(by0 * sy), int(bx1 * sx), int(by1 * sy)]
-    hl = img.copy()
+    # Composite the highlight as an overlay: drawing a translucent fill
+    # directly on the RGBA page replaces its alpha, so the region turns
+    # dark and unreadable once fitted onto the dark canvas (found on the
+    # Jul 13, 2026 two-step rebuild proof zoom).
+    hl = img.convert("RGB").convert("RGBA")
+    overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+    od.rectangle(box_px, fill=AMBER)
+    hl = Image.alpha_composite(hl, overlay)
     d = ImageDraw.Draw(hl, "RGBA")
-    d.rectangle(box_px, fill=AMBER, outline=OXBLOOD, width=max(3, dpi // 60))
+    d.rectangle(box_px, outline=OXBLOOD, width=max(3, dpi // 60))
     full, _, _, _ = fit_on_canvas(hl)
-    full_png = os.path.join(work, "proof_full.png")
+    full_png = os.path.join(work, f"proof{idx}_full.png")
     full.save(full_png)
     # Detail crop: bbox region expanded, the "zoom" target.
     cx, cy = (box_px[0] + box_px[2]) // 2, (box_px[1] + box_px[3]) // 2
@@ -228,12 +237,13 @@ def seg_proof_doc(seg, work):
     dd.rectangle([40, 30, 50, 30 + boxh], fill=OXBLOOD)
     for i, line in enumerate(call):
         dd.text((72, 52 + 40 * i), line, font=font(34), fill=WHITE)
-    det_png = os.path.join(work, "proof_detail.png")
+    det_png = os.path.join(work, f"proof{idx}_detail.png")
     det_canvas.save(det_png)
-    bar = provenance_bar(seg["provenance"], os.path.join(work, "proof_bar.png"))
-    a = still_clip(full_png, 2.5, os.path.join(work, "proof_a.mp4"), bar)
-    b = still_clip(det_png, 5.5, os.path.join(work, "proof_b.mp4"), bar)
-    out = os.path.join(work, "proof.mp4")
+    bar = provenance_bar(seg["provenance"],
+                         os.path.join(work, f"proof{idx}_bar.png"))
+    a = still_clip(full_png, 2.5, os.path.join(work, f"proof{idx}_a.mp4"), bar)
+    b = still_clip(det_png, 5.5, os.path.join(work, f"proof{idx}_b.mp4"), bar)
+    out = os.path.join(work, f"proof{idx}.mp4")
     run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", a, "-i", b,
          "-filter_complex",
          "[0:v][1:v]xfade=transition=fade:duration=0.7:offset=1.8[v];"
@@ -250,7 +260,8 @@ def seg_proof_doc(seg, work):
                  "provenance": seg["provenance"]}
 
 
-def text_card(title, lines, bar_text, work, name, accent=OXBLOOD):
+def text_card(title, lines, bar_text, work, name, accent=OXBLOOD,
+              seconds=6.0):
     img = Image.new("RGBA", (W, H), (18, 18, 20, 255))
     d = ImageDraw.Draw(img, "RGBA")
     d.rectangle([0, 0, 14, H], fill=accent)
@@ -264,7 +275,44 @@ def text_card(title, lines, bar_text, work, name, accent=OXBLOOD):
     png = os.path.join(work, name + ".png")
     img.save(png)
     bar = provenance_bar(bar_text, os.path.join(work, name + "_bar.png"))
-    return still_clip(png, 6.0, os.path.join(work, name + ".mp4"), bar)
+    return still_clip(png, seconds, os.path.join(work, name + ".mp4"), bar)
+
+
+VERDICT_COLORS = {"SUPPORTED": (64, 190, 100, 255),
+                  "PARTLY": (230, 165, 40, 255),
+                  "CONTRADICTED": (225, 80, 60, 255),
+                  "NOT VERIFIED": (160, 160, 160, 255)}
+
+
+def seg_scorecard(seg, work, idx=0):
+    """Final verdict card: one row per claim, verdict in its status color."""
+    img = Image.new("RGBA", (W, H), (18, 18, 20, 255))
+    d = ImageDraw.Draw(img, "RGBA")
+    d.rectangle([0, 0, 14, H], fill=OXBLOOD)
+    d.text((70, 64), seg["title"], font=font(54), fill=WHITE)
+    y = 190
+    for row in seg["rows"]:
+        for wline in wrap(d, row["claim"], font(29, bold=False), W - 140):
+            d.text((70, y), wline, font=font(29, bold=False), fill=GREY)
+            y += 38
+        color = VERDICT_COLORS.get(row["verdict"], WHITE)
+        d.text((70, y + 2), row["verdict"], font=font(33), fill=color)
+        y += 62
+    if seg.get("tally"):
+        tsize = 36
+        while tsize > 20 and d.textlength(
+                seg["tally"], font=font(tsize)) > W - 140:
+            tsize -= 2
+        d.text((70, H - 130), seg["tally"], font=font(tsize), fill=WHITE)
+    png = os.path.join(work, f"score{idx}.png")
+    img.save(png)
+    bar = provenance_bar(seg["provenance"],
+                         os.path.join(work, f"score{idx}_bar.png"))
+    out = os.path.join(work, f"score{idx}.mp4")
+    still_clip(png, float(seg.get("seconds", 12.0)), out, bar)
+    return out, {"title": seg["title"], "rows": seg["rows"],
+                 "tally": seg.get("tally"),
+                 "provenance": seg["provenance"]}
 
 
 def main():
@@ -273,6 +321,11 @@ def main():
     ap.add_argument("--outdir", required=True)
     args = ap.parse_args()
     job = json.load(open(args.job))
+    cv = job.get("canvas") or {}
+    if cv:
+        globals()["W"] = int(cv.get("w", W))
+        globals()["H"] = int(cv.get("h", H))
+        globals()["FPS"] = int(cv.get("fps", FPS))
     os.makedirs(args.outdir, exist_ok=True)
     work = tempfile.mkdtemp(prefix="cpr_render_")
     mutes = job.get("pii_mutes", [])
@@ -280,30 +333,43 @@ def main():
     for i, seg in enumerate(job["segments"]):
         t = seg["type"]
         if t == "claim_video":
-            path, info = seg_claim_video(seg, work, mutes)
+            path, info = seg_claim_video(seg, work, mutes, i)
         elif t == "proof_doc":
-            path, info = seg_proof_doc(seg, work)
+            path, info = seg_proof_doc(seg, work, i)
         elif t == "gap":
             path = text_card("HONEST GAP", [seg["reason"]],
                              seg["provenance"], work, f"gap{i}",
-                             accent=(200, 120, 0, 255))
+                             accent=(200, 120, 0, 255),
+                             seconds=float(seg.get("seconds", 6.0)))
             info = {"reason": seg["reason"], "provenance": seg["provenance"]}
         elif t == "return_card":
             path = text_card(seg["title"], seg["lines"], seg["provenance"],
-                             work, f"return{i}")
+                             work, f"return{i}",
+                             seconds=float(seg.get("seconds", 6.0)))
             info = {"title": seg["title"], "lines": seg["lines"],
                     "provenance": seg["provenance"]}
+        elif t == "scorecard":
+            path, info = seg_scorecard(seg, work, i)
         else:
             raise SystemExit(f"unknown segment type: {t}")
         parts.append(path)
         manifest_segs.append({"index": i, "type": t, **info})
-    concat_list = os.path.join(work, "concat.txt")
-    with open(concat_list, "w") as f:
-        for p in parts:
-            f.write(f"file '{p}'\n")
+    # Join with the concat FILTER (re-encode), not the concat demuxer with
+    # stream copy: claim segments cut from remote sources can carry a
+    # 30000/1001 timebase, and stream-copy concatenation then stretches
+    # them ~9% against the 30 fps card segments (found on the Jul 13,
+    # 2026 two-step rebuild: parts summed to 232.7s, output ran 253.4s).
     joined = os.path.join(work, "joined.mp4")
-    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-f", "concat",
-         "-safe", "0", "-i", concat_list, "-c", "copy", joined, "-y"])
+    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error"]
+    for p in parts:
+        cmd += ["-i", p]
+    streams = "".join(f"[{i}:v][{i}:a]" for i in range(len(parts)))
+    cmd += ["-filter_complex",
+            f"{streams}concat=n={len(parts)}:v=1:a=1[v][a]",
+            "-map", "[v]", "-map", "[a]", "-r", str(FPS),
+            "-c:v", "libx264", "-preset", "veryfast", "-c:a", "aac",
+            joined, "-y"]
+    run(cmd, timeout=1800)
     out_mp4 = os.path.join(args.outdir, job["job_id"] + ".mp4")
     run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", joined,
          "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:v", "copy",

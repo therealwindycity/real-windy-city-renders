@@ -1,0 +1,116 @@
+{
+ "job_id": "two-step-rebuild",
+ "canvas": {
+  "w": 1080,
+  "h": 1350,
+  "fps": 30
+ },
+ "note": "Rebuild of THE TWO-STEP (Jul 13, 2026 Highlands annexation/AG two-step), approved by Charles Dec 7, 2026. Internal proof only - not approved for publication (per-asset approval rule). Hook-first restructure of the original 513s edit. All video anchors verified against the meeting ASR on the Archive.org video timeline (the original edit's candidate timecodes were on a different basis and did not verify). Corrections to the original: Item 14 passed 7-3 (roll call verified name by name), not 9-1; Item 15 passed 7-3 (roll call verified). Verdict changes: holding-zone quote NOT VERIFIED -> SUPPORTED (Item 14 packet meta 149237 p.7 verbatim); owners PARTLY -> SUPPORTED (ordinance text, packet p.2); Moody NOT VERIFIED -> SUPPORTED (verified in this meeting's own record at 6:34:00, item preceding Item 14); SEQRA segmentation quote remains NOT VERIFIED (absent from Item 15 packet PUDC-26-85, meta 149239, 15 pp full-text searched, and neighboring packets 149231-149249) and renders as an honest gap.",
+ "pii_mutes": [],
+ "segments": [
+  {
+   "type": "claim_video",
+   "source_url": "https://archive.org/download/cochwy-City_Council_-_07-13-26/City_Council_-_07-13-26.mp4",
+   "start_sec": 23636.0,
+   "end_sec": 23662.0,
+   "caption": ">> Mr. Moody. >> Real quick, thank you again everybody for public comment, but I did want to bring this up. If you actually look at the documentation, the applicant is not Microsoft, nor are Microsoft yet. We heard Microsoft actually now owns the property, but according to our official documents, it's not Microsoft. So something to also consider legal",
+   "caption_source": "ASR text, Archive.org City_Council_-_07-13-26.en.asr.srt (meeting video timeline), cleaned only for truncation/roll-over duplication.",
+   "provenance": "COUNCIL | JUL 13, 2026 | MOODY - BEFORE ITEM 14"
+  },
+  {
+   "type": "claim_video",
+   "source_url": "https://archive.org/download/cochwy-City_Council_-_07-13-26/City_Council_-_07-13-26.mp4",
+   "start_sec": 24606.4,
+   "end_sec": 24612.8,
+   "caption": "The zone change is approved on third and final reading with Mrs. Wolf, Lebornne, and Moody voting no.",
+   "caption_source": "ASR text, Archive.org City_Council_-_07-13-26.en.asr.srt (meeting video timeline), cleaned only for truncation/roll-over duplication.",
+   "provenance": "COUNCIL | JUL 13, 2026 | ITEM 15 VOTE: 7-3"
+  },
+  {
+   "type": "return_card",
+   "title": "THE TWO-STEP",
+   "seconds": 3,
+   "lines": [
+    "Highlands annexation and AG zoning",
+    "Cheyenne City Council - July 13, 2026"
+   ],
+   "provenance": "REAL WINDY CITY | CLAIM -> PROOF -> RETURN"
+  },
+  {
+   "type": "claim_video",
+   "source_url": "https://archive.org/download/cochwy-City_Council_-_07-13-26/City_Council_-_07-13-26.mp4",
+   "start_sec": 23874.0,
+   "end_sec": 24007.5,
+   "caption": ">> All right. Um, Mayor Collins, members of the city council, Charles Miller for the permanent administrative record. I'm stepping to the microphone on item 14 to issue a formal constructed notice regarding the procedural laundering of the 3,500 acre Highlands annexation. Right now, you're moving to establish an AG agricultural zoning classification for this newly annexed territory. The city claims this is merely an administrative requirement under UDC2.2.8 to assign the most anal analgious city zone to the current county zone. Uh, let the appelllet record reflect exactly what this is. It's a calculated procedural fiction. Your own planning and development staff report explicitly admits the true purpose of this action on page two, stating verbatim that the AG designation is merely a holding zone which will allow the land to be reszoned more easily in the future as the land develops. We know exactly what that future is because it is sitting right next uh on your docket. In agenda item number 15, you intend to instantly strip away this 3500 acre agricultural holding zone and permanently flip it to BP Business Park to accommodate a multi-gawatt Microsoft data center campus. You're utilizing a two-step laundering maneuver. You were using a temporary agricultural assignment to sanitize the annexation and push it through with minimal friction only to immediately trigger the business park loophole moments later to bypass the statemandated environmental oversight of the industrial sighting act. I'm placing you on notice that you cannot you cannot sever the legal liability of these actions because you are applying a sight specific zoning map amendment for named corporate entities specifically ARP Hammond Hardware and Lumis Livestock Company. This rem remains a quas quasi judicial act. You are legally mandated to base your decision on substantial evidence that to produce separately stated findings of fact. You cannot legally use a temporary holding zone to blindside the public and bypass the heavy industrial scrutiny that a project of this magnitude requires. By approving this agricultural stepping stone without empirical infrastructure data, you are cementing the evidentiary void for the business park resoning. Coming up next, this procedural illusion is now logged on the record. Your manufacturing is structurally defective entitlement. I demand a no vote. Thank you. One more",
+   "caption_source": "ASR text, Archive.org City_Council_-_07-13-26.en.asr.srt (meeting video timeline), cleaned only for truncation/roll-over duplication.",
+   "provenance": "COUNCIL | JUL 13, 2026 | MILLER ON ITEM 14"
+  },
+  {
+   "type": "proof_doc",
+   "pdf": "https://cheyenne.granicus.com/MetaViewer.php?view_id=5&clip_id=1120&meta_id=149237",
+   "pdf_page": 7,
+   "dpi": 300,
+   "anchor_start": "holding",
+   "anchor_end": "develops.",
+   "callout": "Staff report PUDC-26-84, packet p. 7 (= staff report p. 2): 'The AG zone is also a holding zone which will allow the land to be rezoned more easily in the future as the land develops.' Verdict: SUPPORTED.",
+   "provenance": "ITEM 14 PACKET 149237 P.7 | SHA-1 2A5EF699..."
+  },
+  {
+   "type": "gap",
+   "seconds": 8,
+   "reason": "The staff language Charles quoted - that the Item 15 rezone 'shall not be segmented from the annexation' (cited to staff report p. 14) - does not appear in the Item 15 packet: PUDC-26-85, Granicus meta_id 149239, 15 pages, full text searched. Neighboring packets for this meeting (meta_ids 149231-149249) were searched too: no segmentation language anywhere. Claim marked NOT VERIFIED. Nothing is substituted for the missing passage.",
+   "provenance": "ITEM 15 PACKET 149239 | FULL TEXT SEARCHED"
+  },
+  {
+   "type": "claim_video",
+   "source_url": "https://archive.org/download/cochwy-City_Council_-_07-13-26/City_Council_-_07-13-26.mp4",
+   "start_sec": 23700.5,
+   "end_sec": 23723.5,
+   "caption": ">> Number 14. >> I move to journ. >> We can't. It's a non-debatable motion. We can take a vote on it, but it's 12:30. >> Is there Is there a second? >> No. >> Second. Second. >> All right. >> Question. >> Mr. Wolf is right. It's a non-debatal motion. All those in favor of adjourning for the evening, please signify by saying I. >> I.",
+   "caption_source": "ASR text, Archive.org City_Council_-_07-13-26.en.asr.srt (meeting video timeline), cleaned only for truncation/roll-over duplication.",
+   "provenance": "COUNCIL | JUL 13, 2026 | WOLFE: ADJOURN (FAILS)"
+  },
+  {
+   "type": "claim_video",
+   "source_url": "https://archive.org/download/cochwy-City_Council_-_07-13-26/City_Council_-_07-13-26.mp4",
+   "start_sec": 23744.6,
+   "end_sec": 23756.0,
+   "caption": "This is a failure of our processes, Mr. Mayor. It is really just such an imposition both on all of these people, and all the people who are we're not even we we've",
+   "caption_source": "ASR text, Archive.org City_Council_-_07-13-26.en.asr.srt (meeting video timeline), cleaned only for truncation/roll-over duplication.",
+   "provenance": "COUNCIL | JUL 13, 2026 | EMMONS"
+  },
+  {
+   "type": "scorecard",
+   "title": "SCORECARD",
+   "seconds": 14,
+   "rows": [
+    {
+     "claim": "Two-step sequence: AG assigned (Item 14), then flipped to BP (Item 15), same night - both passed 7-3",
+     "verdict": "SUPPORTED"
+    },
+    {
+     "claim": "Staff report calls AG a 'holding zone' so the land can be 'rezoned more easily in the future'",
+     "verdict": "SUPPORTED"
+    },
+    {
+     "claim": "Staff's own SEQRA language: the rezone 'shall not be segmented from the annexation'",
+     "verdict": "NOT VERIFIED"
+    },
+    {
+     "claim": "Ordinance names the owners: ARP and Hammond Hardware CO, Old Horse Pasture Inc., Lummis Livestock Company LLC",
+     "verdict": "SUPPORTED"
+    },
+    {
+     "claim": "Site-specific amendment is a quasi-judicial act; findings of fact are required before the vote",
+     "verdict": "CONTRADICTED"
+    },
+    {
+     "claim": "Moody: 'the applicant is not Microsoft'",
+     "verdict": "SUPPORTED"
+    }
+   ],
+   "tally": "4 SUPPORTED / 0 PARTLY / 1 CONTRADICTED / 1 NOT VERIFIED",
+   "provenance": "SCORECARD | JUL 13, 2026 | 6 CLAIMS CHECKED"
+  }
+ ]
+}
