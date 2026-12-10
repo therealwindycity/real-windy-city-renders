@@ -3,6 +3,10 @@
     "psc-dec07-item8-asset2": {
       "job_file": "jobs/psc-dec07-item8-asset2.json",
       "rendered": false
+    },
+    "two-step-rebuild": {
+      "job_file": "jobs/council-jul13-twostep-rebuild.json",
+      "rendered": false
     }
   }
 }
